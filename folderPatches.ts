@@ -21,4 +21,14 @@ export const folderPatches: Omit<Patch, "plugin">[] = [{
         match: /(?<=isLoading:"loading"===\i\.status}\),)(\i)(?=},\[)/,
         replace: "$self.filterFolderSections($1)"
     }]
+}, {
+    find: "renderHeaderContent(){",
+    group: true,
+    replacement: [{
+        match: /(favorites:)(\i)(,favoriteCategories:)/,
+        replace: "$1$self.useFolderFavorites($2)$3"
+    }, {
+        match: /this\.state\.resultType===(\i)\.dD\.FAVORITES&&this\.props\.favorites\.length>0&&/,
+        replace: "$self.renderLegacyFolderBar(this.state.resultType===$1.dD.FAVORITES,this.props.favorites.length),$&"
+    }]
 }];

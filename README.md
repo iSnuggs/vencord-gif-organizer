@@ -38,7 +38,7 @@ The plugin uses Vencord's renderer APIs and has no native helper or backup-plugi
 ## Use
 
 1. Open Discord's GIF picker to load your favorite GIFs.
-2. On the picker's front page, click **Organize GIFs**. You can also open **Organize favorite GIFs** from GifOrganizer's plugin settings.
+2. Open **Favorites** in the classic picker, or stay on the front page in Discord's newer picker, then click **Organize GIFs**. You can also open **Organize favorite GIFs** from GifOrganizer's plugin settings.
 3. Enter a folder name and click **Create folder**. The new folder becomes the destination for moves while you continue browsing your collection.
 4. Check the GIFs you want, choose a destination under **Move to**, then click **Move selected GIFs**. **Select all shown** selects the current folder's visible collection.
 5. Close the organizer and choose the folder from **GIF folder** in the picker. Picking a GIF continues to use Discord's normal behavior.

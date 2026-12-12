@@ -95,15 +95,32 @@ await test("favorite reader returns the complete collection in newest-first orde
     assert.equal(favorites[1].url, second.url);
 });
 
+await test("classic Favorites picker receives folder filtering and controls", async () => {
+    const { folderPatches } = await load("./folderPatches.ts");
+    let source = "class Picker { renderHeaderContent(){return null} render(){return {children:[this.state.resultType===types.dD.FAVORITES&&this.props.favorites.length>0&&jsx(Other,{})]}} } function Wrapper(){return jsx(Picker,{favorites:gifs,favoriteCategories:categories})}";
+    const patches = folderPatches.filter(patch => source.includes(patch.find));
+    assert.equal(patches.length, 1, "The classic picker needs a matching patch group.");
+    for (const replacement of patches[0].replacement) {
+        const matcher = new RegExp(replacement.match.source.replaceAll("\\i", "(?:[A-Za-z_$][\\w$]*)"), "g");
+        assert.equal([...source.matchAll(matcher)].length, 1);
+        source = source.replace(matcher, replacement.replace.replaceAll("$self", "hooks"));
+    }
+    assert(source.includes("hooks.useFolderFavorites(gifs)"));
+    assert(source.includes("hooks.renderLegacyFolderBar("));
+    new Script(source);
+});
+
 if (process.argv[2]) {
     await test("all picker patches uniquely match captured Discord code and keep it syntactically valid", async () => {
         const { folderPatches } = await load("./folderPatches.ts");
         let source = await readFile(process.argv[2], "utf8");
-        assert(source.includes(folderPatches[0].find));
-        for (const replacement of folderPatches[0].replacement) {
-            const matcher = new RegExp(replacement.match.source.replaceAll("\\i", "(?:[A-Za-z_$][\\w$]*)"), "g");
-            assert.equal([...source.matchAll(matcher)].length, 1, String(matcher));
-            source = source.replace(matcher, replacement.replace.replaceAll("$self", "globalThis.__gifFolderTest"));
+        for (const patch of folderPatches) {
+            assert(source.includes(patch.find));
+            for (const replacement of patch.replacement) {
+                const matcher = new RegExp(replacement.match.source.replaceAll("\\i", "(?:[A-Za-z_$][\\w$]*)"), "g");
+                assert.equal([...source.matchAll(matcher)].length, 1, String(matcher));
+                source = source.replace(matcher, replacement.replace.replaceAll("$self", "globalThis.__gifFolderTest"));
+            }
         }
         new Script(source);
     });

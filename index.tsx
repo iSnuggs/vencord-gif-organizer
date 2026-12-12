@@ -28,5 +28,6 @@ export default definePlugin({
     patches: folderPatches,
     useFolderFavorites,
     filterFolderSections,
-    renderFolderBar: (view: string, count: number) => view === "front" ? <FolderToolbar empty={count === 0} /> : null
+    renderFolderBar: (view: string, count: number) => view === "front" ? <FolderToolbar empty={count === 0} /> : null,
+    renderLegacyFolderBar: (isFavorites: boolean, count: number) => isFavorites ? <FolderToolbar empty={count === 0} /> : null
 });
