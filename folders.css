@@ -16,7 +16,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    color: var(--text-normal);
+    color: var(--text-default, var(--text-normal, #f2f3f5));
     font-size: 12px;
 }
 
@@ -28,9 +28,22 @@
     padding: 4px 8px;
     border: 1px solid var(--border-normal);
     border-radius: 6px;
-    background: var(--background-base-low, var(--background-secondary));
-    color: var(--text-normal);
+    background: var(--background-base-low, var(--background-secondary, #202024));
+    color: var(--text-default, var(--text-normal, #f2f3f5));
     font: inherit;
+}
+
+.gifo-folder-label select {
+    color-scheme: dark;
+}
+
+.theme-light .gifo-folder-label select {
+    color-scheme: light;
+}
+
+.gifo-folder-label option {
+    background: var(--background-base-low, var(--background-secondary, #202024));
+    color: var(--text-default, var(--text-normal, #f2f3f5));
 }
 
 .gifo-folder-manager {
@@ -67,6 +80,6 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--text-normal);
+    color: var(--text-default, var(--text-normal, #f2f3f5));
     font-size: 12px;
 }
