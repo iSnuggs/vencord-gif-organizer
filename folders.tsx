@@ -23,7 +23,8 @@ function useFolderState() {
     const state = accountId && folderAccounts?.[accountId] || emptyFolders;
     function save(next: FolderState) {
         if (!accountId || UserStore.getCurrentUser()?.id !== accountId) throw new Error("Please reopen the organizer after switching accounts.");
-        settings.store.folderAccounts = { ...settings.store.folderAccounts, [accountId]: next };
+        // Nested settings proxies cannot cross Discord's native settings bridge and interrupt change notifications.
+        settings.store.folderAccounts = JSON.parse(JSON.stringify({ ...settings.store.folderAccounts, [accountId]: next }));
     }
     return { accountId, state, save };
 }

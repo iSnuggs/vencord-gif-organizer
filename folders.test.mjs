@@ -95,6 +95,54 @@ await test("favorite reader returns the complete collection in newest-first orde
     assert.equal(favorites[1].url, second.url);
 });
 
+await test("changing folders saves cloneable data and notifies the open picker immediately", async () => {
+    const { SettingsStore } = await load("../../shared/SettingsStore.ts");
+    const store = new SettingsStore({ plugins: { GifOrganizer: { folderAccounts: {
+        account: moveFavorites(createFolder(emptyFolders, "funny", "Funny"), [first.url], "funny"),
+        otherAccount: createFolder(emptyFolders, "cats", "Cats")
+    } } } });
+    let updates = 0;
+    store.addGlobalChangeListener(data => structuredClone(data));
+    store.addChangeListener("plugins.GifOrganizer.folderAccounts", () => updates++);
+    globalThis.__gifOrganizerFixture = {
+        get store() { return store.store.plugins.GifOrganizer; },
+        use() { return store.store.plugins.GifOrganizer; }
+    };
+    try {
+        const result = await build({
+            entryPoints: [fileURLToPath(new URL("./folders.tsx", import.meta.url))], bundle: true, write: false,
+            format: "esm", platform: "node", loader: { ".css": "empty" }, jsx: "transform", jsxFactory: "fixtureJsx", jsxFragment: "fixtureFragment",
+            banner: { js: "const fixtureJsx=(type,props,...children)=>({type,props:{...props,children}}); const fixtureFragment='fragment';" },
+            plugins: [{ name: "folder-toolbar-fixture", setup(builder) {
+                builder.onResolve({ filter: /^(@components\/|@webpack\/common$|\.\/settings$)/ }, () => ({ path: "fixture", namespace: "fixture" }));
+                builder.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({ contents: `
+                    export const settings=globalThis.__gifOrganizerFixture;
+                    export const UserStore={getCurrentUser:()=>({id:"account"})};
+                    export const useStateFromStores=(_,read)=>read();
+                    export const Button=()=>null, Text=()=>null, ConfirmModal=()=>null, Modal=()=>null;
+                    export const openModal=()=>{}, useEffect=()=>{}, useState=()=>{};
+                    export const UserSettingsActionCreators={};
+                    export default {wrap:component=>component};
+                ` }));
+            } }]
+        });
+        const { FolderToolbar, useFolderFavorites } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString("base64")}`);
+        const visibleUpdates = [];
+        store.addChangeListener("plugins.GifOrganizer.folderAccounts", () => visibleUpdates.push(useFolderFavorites([first, second]).map(gif => gif.url)));
+        const select = FolderToolbar({}).props.children[0].props.children[1];
+        for (const selected of ["funny", "unfiled", "all", "funny"]) {
+            select.props.onChange({ target: { value: selected } });
+            assert.equal(store.plain.plugins.GifOrganizer.folderAccounts.account.selected, selected);
+        }
+        assert.equal(updates, 4);
+        assert.deepEqual(visibleUpdates, [[first.url], [second.url], [first.url, second.url], [first.url]]);
+        assert.equal(store.plain.plugins.GifOrganizer.folderAccounts.otherAccount.folders[0].name, "Cats");
+        assert.equal(FolderToolbar({}).props.children[0].props.children[1].props.value, "funny");
+    } finally {
+        delete globalThis.__gifOrganizerFixture;
+    }
+});
+
 await test("classic Favorites picker receives folder filtering and controls", async () => {
     const { folderPatches } = await load("./folderPatches.ts");
     let source = "class Picker { renderHeaderContent(){return null} render(){return {children:[this.state.resultType===types.dD.FAVORITES&&this.props.favorites.length>0&&jsx(Other,{})]}} } function Wrapper(){return jsx(Picker,{favorites:gifs,favoriteCategories:categories})}";

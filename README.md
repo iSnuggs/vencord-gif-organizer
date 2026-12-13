@@ -70,7 +70,7 @@ pnpm build --dev
 node src/userplugins/gifOrganizer/folders.test.mjs
 ```
 
-Tests cover folder creation, renaming, removal, bulk moves, Unfiled filtering, refreshed attachment links, persisted state, account separation and reading favorite data. Passing a captured Discord JavaScript bundle path as a final argument also checks that picker patches match uniquely and preserve syntax. These checks do not establish live Discord behavior.
+Tests cover folder creation, renaming, removal, bulk moves, Unfiled filtering, refreshed attachment links, persisted state, account separation and reading favorite data. A regression check exercises the actual toolbar handler with Vencord's settings store and a simulated native save bridge, checking that repeated folder switches save cloneable data and notify the picker immediately. Passing a captured Discord JavaScript bundle path as a final argument also checks that picker patches match uniquely and preserve syntax. These checks do not establish live Discord behavior.
 
 ## License and development
 
